@@ -1,0 +1,16 @@
+# сборка
+dist/
+build/
+Output/
+*.spec
+*.zip
+
+# питон
+__pycache__/
+*.pyc
+
+# СЕКРЕТЫ И ДАННЫЕ — никогда в репозиторий
+.env
+config.json
+*.db
+data/

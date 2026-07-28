@@ -1,0 +1,61 @@
+name: Build Orkestr (.exe + installer)
+
+on:
+  workflow_dispatch:        # запуск вручную из вкладки Actions
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Build standalone .exe (PyInstaller)
+        run: >
+          pyinstaller --noconfirm --clean --windowed --name Orkestr
+          --icon studio/Orkestr.ico
+          --add-data "studio/studio.html;."
+          --paths src
+          --collect-submodules factory
+          --collect-submodules reels
+          --collect-all pywebview
+          --collect-all openai
+          --hidden-import pydantic_settings
+          --hidden-import openpyxl
+          --exclude-module faster_whisper
+          --exclude-module torch
+          --exclude-module ctranslate2
+          --exclude-module av
+          --exclude-module yt_dlp
+          --exclude-module typer
+          --exclude-module rich
+          --exclude-module anthropic
+          studio/studio.py
+
+      - name: Build installer (Inno Setup)
+        run: |
+          choco install innosetup --no-progress -y
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" Orkestr-Setup.iss
+
+      - name: Package portable zip
+        run: Compress-Archive -Path dist/Orkestr/* -DestinationPath Orkestr-portable.zip -Force
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orkestr-Windows
+          path: |
+            Orkestr-portable.zip
+            Output/Orkestr-Setup.exe
+          if-no-files-found: error

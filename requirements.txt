@@ -1,0 +1,6 @@
+openai>=1.40
+pydantic>=2.7
+pydantic-settings>=2.3
+openpyxl>=3.1
+pywebview>=5.0
+pythonnet>=3.0
